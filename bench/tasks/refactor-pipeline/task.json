@@ -1,0 +1,6 @@
+{
+  "prompt": "The data processing pipeline in this repository fails its integration tests. Explore src/, run the tests with `node --test`, find and fix the issues in src/validator.js, src/stages.js, and src/pipeline.js. Make sure error recovery, batch chunking, and schema validation all work. Do not modify test/.",
+  "allowedTools": "Read Edit Write Glob Grep Bash(node --test) Bash(node --test:*) Bash(npm test)",
+  "maxTurns": 35
+}
+
