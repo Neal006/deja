@@ -155,7 +155,8 @@ export function parseAntigravityTranscript(text: string, path = "<memory>"): Tra
 export const antigravityAdapter: AgentAdapter = {
   id: "antigravity",
   name: "Google Antigravity",
-  extensions: [".jsonl"],
+  // shortcut: reads the clipped transcript.jsonl, never its transcript_full.jsonl sibling, so long outputs under-count; dedupe per conversation once a real capture confirms the format.
+  extensions: ["transcript.jsonl"],
 
   defaultDir(env = process.env): string {
     const gemini = env.GEMINI_HOME || join(homedir(), ".gemini");
