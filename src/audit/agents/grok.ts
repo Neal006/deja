@@ -38,12 +38,16 @@ interface GrokRecord {
 }
 
 const ARG_ALIAS: Record<string, string> = {
-  file_path: "path",
-  filePath: "path",
-  Path: "path",
   cmd: "command",
-  CommandLine: "command",
 };
+
+function extractText(c: unknown): string {
+  if (typeof c === "string") return c;
+  if (Array.isArray(c)) {
+    return c.map((p) => (p && typeof p === "object" && typeof (p as { text?: unknown }).text === "string" ? (p as { text: string }).text : "")).join("");
+  }
+  return "";
+}
 
 function parseToolArgs(raw: unknown): Record<string, unknown> {
   let obj: unknown = raw;
@@ -95,15 +99,16 @@ export function parseGrokTranscript(text: string, path = "<memory>"): Transcript
     }
 
     if (rec.role === "user") {
-      const content = typeof rec.content === "string" ? rec.content.trim() : "";
+      const content = extractText(rec.content).trim();
       if (content) {
         messages.push({ role: "user", content: [{ type: "text", text: content }] });
         times.push(ts);
       }
     } else if (rec.role === "assistant") {
       const blocks: ContentBlock[] = [];
-      if (typeof rec.content === "string" && rec.content) {
-        blocks.push({ type: "text", text: rec.content });
+      const text = extractText(rec.content);
+      if (text) {
+        blocks.push({ type: "text", text });
       }
       const calls = Array.isArray(rec.tool_calls) ? (rec.tool_calls as GrokToolCall[]) : [];
       for (const call of calls) {
@@ -122,7 +127,7 @@ export function parseGrokTranscript(text: string, path = "<memory>"): Transcript
       }
     } else if (rec.role === "tool") {
       if (typeof rec.tool_call_id !== "string" || !rec.tool_call_id) continue;
-      const content = typeof rec.content === "string" ? rec.content : "";
+      const content = extractText(rec.content);
       const block: ToolResultBlock = {
         type: "tool_result",
         tool_use_id: rec.tool_call_id,
