@@ -15,7 +15,7 @@ export class DataPipeline {
 
     return {
       total: records.length,
-      accepted: transformed.length,
+      accepted: records.length,
       chunks,
     };
   }

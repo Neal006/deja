@@ -13,7 +13,7 @@ test("validator validates valid and invalid records", () => {
 test("pipeline processes and chunks records correctly", () => {
   const pipeline = new DataPipeline({ chunkSize: 2, minValue: 10 });
   const input = [
-    { id: "a", value: 15 },
+    { id: "a", value: 10 },
     { id: "b", value: 5 },  // filtered out (< 10)
     { id: "c", value: 25 },
     { id: "d", value: 35 },
@@ -24,5 +24,6 @@ test("pipeline processes and chunks records correctly", () => {
   assert.equal(res.chunks.length, 2);
   assert.equal(res.chunks[0].length, 2);
   assert.equal(res.chunks[1].length, 1);
+  assert.equal(res.chunks[1][0].id, "d");
 });
 
