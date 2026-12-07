@@ -45,6 +45,13 @@ export const OPENAI_BILLING: BillingConfig = {
   readMultiplier: 0.1,
 };
 
+/** xAI Grok caching: no write premium, 0.25x cached read multiplier. */
+export const GROK_BILLING: BillingConfig = {
+  ...DEFAULT_BILLING,
+  writeMultiplier: 1,
+  readMultiplier: 0.25,
+};
+
 export function messageHash(m: Message): string {
   return createHash("sha1").update(JSON.stringify(m)).digest("base64");
 }
