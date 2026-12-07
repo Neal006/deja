@@ -137,10 +137,10 @@ function oracle(text: string): { calls: Call[]; keep: string[] } {
     }
     if (o === null || typeof o !== "object" || Array.isArray(o)) continue;
     if (o.role === "user") {
-      const c = typeof o.content === "string" ? o.content.trim() : "";
+      const c = (typeof o.content === "string" ? o.content : Array.isArray(o.content) ? o.content.map((p: { text?: unknown }) => (typeof p?.text === "string" ? p.text : "")).join("") : "").trim();
       if (c) keep.push(c);
     } else if (o.role === "assistant") {
-      const c = typeof o.content === "string" ? o.content.trim() : "";
+      const c = (typeof o.content === "string" ? o.content : Array.isArray(o.content) ? o.content.map((p: { text?: unknown }) => (typeof p?.text === "string" ? p.text : "")).join("") : "").trim();
       if (c) keep.push(c);
       for (const tc of Array.isArray(o.tool_calls) ? (o.tool_calls as Array<{ id?: unknown; function?: { name?: unknown; arguments?: unknown } | null }>) : []) {
         if (!tc || !tc.function || typeof tc.function.name !== "string") continue;
@@ -158,7 +158,7 @@ function oracle(text: string): { calls: Call[]; keep: string[] } {
     } else if (o.role === "tool" && typeof o.tool_call_id === "string") {
       const call = byId.get(o.tool_call_id);
       if (call) {
-        call.out = typeof o.content === "string" ? o.content : "";
+        call.out = typeof o.content === "string" ? o.content : Array.isArray(o.content) ? o.content.map((p: { text?: unknown }) => (typeof p?.text === "string" ? p.text : "")).join("") : "";
         if (call.out.trim()) keep.push(call.out.trim());
       }
     }
@@ -253,8 +253,23 @@ const add = (id: string, build: (l: Log) => void, extra: Partial<Scenario> = {})
   S.push({ id, text: l.text, ...extra });
 };
 
-const fixture = readFileSync(join(__dirname, "fixtures", "grok", "real-session.jsonl"), "utf8");
-S.push({ id: "PR fixture (real-session.jsonl)", text: fixture, targets: 2 });
+const fixture = readFileSync(join(__dirname, "fixtures", "grok", "synthetic-session.jsonl"), "utf8");
+S.push({ id: "PR fixture (synthetic-session.jsonl)", text: fixture, targets: 2 });
+
+add("content-part arrays", (l) =>
+  l
+    .raw(JSON.stringify({ role: "user", created_at: at(0), content: [{ type: "text", text: "Check a.ts" }] }))
+    .raw(
+      JSON.stringify({
+        role: "assistant",
+        created_at: at(5),
+        content: [{ type: "text", text: "Reading a.ts." }],
+        tool_calls: [{ id: "c1", type: "function", function: { name: "read_file", arguments: '{"path":"src/a.ts"}' } }],
+      }),
+    )
+    .raw(JSON.stringify({ role: "tool", created_at: at(10), tool_call_id: "c1", content: [{ type: "text", text: body("a") }] }))
+    .raw(JSON.stringify({ role: "assistant", created_at: at(15), content: [{ type: "text", text: "Done." }] })),
+);
 
 add("1 call", (l) => l.user("read a").plan({ calls: [read("c1", "src/a.ts")] }, 5).tool("c1", body("a"), 10).plan({ content: "done" }, 15));
 add("3 parallel calls", (l) =>
