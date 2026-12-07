@@ -17,6 +17,7 @@ import { claudeAdapter } from "./claude.js";
 import { codexAdapter } from "./codex.js";
 import { antigravityAdapter } from "./antigravity.js";
 import { clineAdapter } from "./cline.js";
+import { grokAdapter } from "./grok.js";
 
 export interface AgentAdapter {
   /** Short identifier used in --agent flag (lowercase, no spaces). */
@@ -52,7 +53,7 @@ export interface AgentAdapter {
  * The order here determines the order they appear in --help and error messages.
  */
 export const ADAPTERS: ReadonlyMap<string, AgentAdapter> = new Map(
-  [claudeAdapter, codexAdapter, antigravityAdapter, clineAdapter].map((a) => [a.id, a]),
+  [claudeAdapter, codexAdapter, antigravityAdapter, clineAdapter, grokAdapter].map((a) => [a.id, a]),
 );
 
 /**
