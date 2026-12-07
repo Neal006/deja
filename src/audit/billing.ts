@@ -45,6 +45,18 @@ export const OPENAI_BILLING: BillingConfig = {
   readMultiplier: 0.1,
 };
 
+/**
+ * xAI Grok caching (https://docs.x.ai/docs/models):
+ * - No cache write premium (1.0x).
+ * - Cached input read multiplier: 0.1x on `grok-code-fast-1` (coding model), 0.25x on `grok-4`.
+ * - `ttlMs` (300_000) is an assumption inherited from DEFAULT_BILLING; xAI does not document a fixed TTL.
+ */
+export const GROK_BILLING: BillingConfig = {
+  ...DEFAULT_BILLING,
+  writeMultiplier: 1,
+  readMultiplier: 0.1,
+};
+
 export function messageHash(m: Message): string {
   return createHash("sha1").update(JSON.stringify(m)).digest("base64");
 }
