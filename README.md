@@ -112,6 +112,7 @@ npx dejactx audit
 npx dejactx audit --since 7d --project my-app
 npx dejactx audit --tune          # find the best --min-age for how *you* work
 npx dejactx audit --agent codex   # replay Codex CLI history (~/.codex/sessions) instead
+npx dejactx audit --agent antigravity   # replay Google Antigravity history (~/.gemini/antigravity*/brain)
 
 # Run Claude Code through deja: deja's flags go before `claude`, Claude Code's after it
 npx dejactx claude
@@ -231,7 +232,7 @@ deja 0.1 is [on npm](https://www.npmjs.com/package/dejactx). The engines are fuz
 
 Next up:
 
-- `deja audit` for more agents' transcripts (Claude Code and Codex are supported; Cline and OpenCode next)
+- `deja audit` for more agents' transcripts (Claude Code, Codex and Google Antigravity are supported; Cline and OpenCode next)
 - per-tool stub formats (`git diff`, package managers, test runners)
 - live A/B mode: send a sample of requests untouched and compare provider-billed cost
 
@@ -259,7 +260,7 @@ The design, with the cost model and the ski-rental analysis, is in [docs/design.
 ## Contributors
 
 - [Neal Daftary](https://github.com/Neal006): creator and maintainer
-- [Nandini Rathod](https://github.com/nandinirathod2321): agent adapter registry for `deja audit` ([#2](https://github.com/Neal006/deja/pull/2))
+- [Nandini Rathod](https://github.com/nandinirathod2321): agent adapter registry for `deja audit` ([#2](https://github.com/Neal006/deja/pull/2)), Google Antigravity adapter ([#3](https://github.com/Neal006/deja/pull/3))
 
 Want to be on this list? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

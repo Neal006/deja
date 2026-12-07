@@ -435,8 +435,10 @@ for (const sc of S) {
 describe("discovery", () => {
   const sec = "Discovery: on-disk layout × invariant";
   const t1 = "c1/.system_generated/logs/transcript.jsonl";
+  const full = "c1/.system_generated/logs/transcript_full.jsonl";
   const layouts: Array<{ id: string; files: string[]; want: Record<string, number> }> = [
     { id: "transcript.jsonl + sibling *.md artifacts", files: [t1, "c1/task.md", "c1/task.md.metadata.json", "c1/task.md.resolved"], want: { c1: 1 } },
+    { id: "transcript.jsonl + transcript_full.jsonl †", files: [t1, full], want: { c1: 1 } },
     { id: "two conversations", files: [t1, "c2/.system_generated/logs/transcript.jsonl"], want: { c1: 1, c2: 1 } },
   ];
   const dir = mkdtempSync(join(tmpdir(), "deja-ag-matrix-"));
