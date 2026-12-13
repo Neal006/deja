@@ -78,6 +78,7 @@ npm run bench:quality -- --runs 5 --model sonnet --task fix-cart
 |---|---|---|
 | `fix-cart` | find and fix three bugs in one file by running the tests repeatedly | tests pass and `test/` is unchanged |
 | `rename-units` | rename every function in three files to camelCase and update all callers | tests pass, `test/` is unchanged, no snake_case function names left |
+| `fix-pipeline` | find and fix five bugs spread across three files of a small data pipeline | tests pass and `test/` is unchanged |
 
 It needs Claude Code, git and an API key or login, and it spends real money (runs × tasks × 2 sessions).
 
