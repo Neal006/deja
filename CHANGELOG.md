@@ -4,6 +4,8 @@
 
 ### Added
 - `deja audit --agent antigravity`: replay Google Antigravity conversation logs (CLI and editor stores under `~/.gemini`, or `$GEMINI_HOME`). The format follows third-party documentation, so treat it as experimental until confirmed against more real captures. ([#3](https://github.com/Neal006/deja/pull/3), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
+- `deja audit --agent cline`: replay Cline task histories (`api_conversation_history.json` under VS Code's globalStorage). Only native tool calls are measured; tasks run with Cline's XML tool protocol show no tool results. ([#4](https://github.com/Neal006/deja/pull/4), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
+- `fix-pipeline` quality-benchmark task: five bugs across three files. ([#5](https://github.com/Neal006/deja/pull/5), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
 
 ### Changed
 - `deja audit` now finds and parses each agent's history through an adapter registry (`src/audit/agents/`), so new agents can be added one file at a time. Audit results are unchanged; `--agent` is now case-insensitive, and an agent with no default history folder asks for `--dir`. ([#2](https://github.com/Neal006/deja/pull/2), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
