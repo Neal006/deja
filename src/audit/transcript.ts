@@ -42,7 +42,7 @@ interface Line {
   message?: { id?: string; role?: string; model?: string; content?: unknown };
 }
 
-function blocks(content: unknown): ContentBlock[] {
+export function blocks(content: unknown): ContentBlock[] {
   if (typeof content === "string") return [{ type: "text", text: content }];
   if (Array.isArray(content)) return content.filter((b): b is ContentBlock => typeof b === "object" && b !== null && "type" in b);
   return [];

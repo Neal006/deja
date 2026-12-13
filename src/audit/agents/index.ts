@@ -45,11 +45,6 @@ export interface AgentAdapter {
    * Default: [".jsonl"]
    */
   extensions?: string[];
-  /**
-   * Exact filename to match (e.g. "api_conversation_history.json").
-   * When specified, only files with this exact name will be parsed.
-   */
-  exactFilename?: string;
 }
 
 /**

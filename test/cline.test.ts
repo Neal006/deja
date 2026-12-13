@@ -10,7 +10,7 @@ describe("cline adapter", () => {
 
   it("discovers only api_conversation_history.json and ignores ui_messages.json and metadata", () => {
     const found = discoverTranscripts(fixturesDir, {
-      exactFilename: clineAdapter.exactFilename,
+      extensions: clineAdapter.extensions,
     });
 
     // Should find exactly one file across task-1 and task-2
@@ -51,5 +51,24 @@ describe("cline adapter", () => {
     expect(parseClineHistory("not json").segments).toHaveLength(0);
     expect(parseClineHistory("{}").segments).toHaveLength(0);
     expect(parseClineHistory("[]").segments).toHaveLength(0);
+  });
+
+  it("skips malformed items instead of crashing the replay", () => {
+    const tool = { type: "tool_use", id: "t1", name: "read_file", input: { path: "a.ts" } };
+    const result = { type: "tool_result", tool_use_id: "t1", content: "x\n".repeat(200) };
+    const history = [
+      { role: "user", content: 5 },
+      { role: "user", content: { a: 1 } },
+      { role: "system", content: "nope" },
+      null,
+      "text",
+      { role: "user", content: "read a.ts" },
+      { role: "assistant", content: [null, tool] },
+      { role: "user", content: [result] },
+    ];
+    const t = parseClineHistory(JSON.stringify(history));
+    expect(t.segments[0]!.messages).toHaveLength(3);
+    const s = simulate(t, { strategies: ["baseline"] });
+    expect(s.toolResults).toBe(1);
   });
 });
