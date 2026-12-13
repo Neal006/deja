@@ -1,0 +1,6 @@
+{
+  "prompt": "The data processing pipeline in this repository fails its integration tests. Explore src/, run the tests with `node --test`, and fix the bugs in src/validator.js, src/stages.js, and src/pipeline.js so that schema validation, filtering, batch chunking, and summary counts all work. Do not modify test/.",
+  "timeoutMs": 60000,
+  "maxTurns": 15,
+  "setup": "node --test; exit 0"
+}
