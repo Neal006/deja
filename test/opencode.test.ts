@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ContentBlock, ToolResultBlock, ToolUseBlock } from "../src/anthropic/types.js";
@@ -128,10 +128,11 @@ describe.skipIf(!sqlite?.DatabaseSync)("opencode database", () => {
   const dir = mkdtempSync(join(tmpdir(), "deja-oc-db-"));
   const file = join(dir, "opencode.db");
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  // In beforeAll, not the describe body: a skipped describe still runs its body on Node without node:sqlite.
-  beforeAll(() => {
-    const db = new sqlite!.DatabaseSync(file);
-    db.exec(`CREATE TABLE session_v2 (id TEXT PRIMARY KEY, directory TEXT NOT NULL, time_updated INTEGER NOT NULL);
+  /** A database shaped like OpenCode's (WAL journal, as OpenCode keeps it), holding the fixture session under each id. */
+  const build = (path: string, sessions: Array<[id: string, directory: string, updated: number]>) => {
+    const db = new sqlite!.DatabaseSync(path);
+    db.exec(`PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;
+      CREATE TABLE session_v2 (id TEXT PRIMARY KEY, directory TEXT NOT NULL, time_updated INTEGER NOT NULL);
       CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT NOT NULL, type TEXT NOT NULL, seq INTEGER NOT NULL, time_created INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE TABLE session_part (message_id TEXT NOT NULL, session_id TEXT NOT NULL, ordinal INTEGER NOT NULL, data TEXT NOT NULL);`);
     const session = (id: string, directory: string, updated: number) => {
@@ -140,8 +141,15 @@ describe.skipIf(!sqlite?.DatabaseSync)("opencode database", () => {
       for (const m of [...fx.messages].reverse()) db.prepare("INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)").run(`${id}_${m.id}`, id, m.type, m.seq, m.time_created, JSON.stringify(m.data));
       for (const p of [...fx.parts].reverse()) db.prepare("INSERT INTO session_part VALUES (?, ?, ?, ?)").run(`${id}_${p.message_id}`, id, p.ordinal, JSON.stringify(p.data));
     };
-    session("ses_new", "/home/dev/app", T + 9000);
-    session("ses_old", "/home/dev/other", T - 86_400_000);
+    for (const [id, directory, updated] of sessions) session(id, directory, updated);
+    return db;
+  };
+  // In beforeAll, not the describe body: a skipped describe still runs its body on Node without node:sqlite.
+  beforeAll(() => {
+    const db = build(file, [
+      ["ses_new", "/home/dev/app", T + 9000],
+      ["ses_old", "/home/dev/other", T - 86_400_000],
+    ]);
     db.prepare("INSERT INTO session_v2 VALUES (?, ?, ?)").run("ses_empty", "/home/dev/app", T + 10_000);
     db.close();
   });
@@ -174,15 +182,23 @@ describe.skipIf(!sqlite?.DatabaseSync)("opencode database", () => {
 
   const cli = join(__dirname, "..", "dist", "cli.js");
   it.skipIf(!existsSync(cli))(
-    "deja audit --agent opencode replays the database end to end",
+    "deja audit --agent opencode replays every session in parallel from a WAL OpenCode left behind",
     async () => {
-      const { stdout } = await promisify(execFile)(process.execPath, [cli, "audit", "--agent", "opencode", "--dir", dir, "--since", "all", "--json", "--jobs", "2"], {
+      // Snapshot the files while a writer holds them, the state an exited OpenCode leaves: the next readers must
+      // rebuild the WAL index under an exclusive lock, which parallel workers race for.
+      const live = join(dir, "live.db");
+      const bulk = join(dir, "bulk", "opencode.db");
+      mkdirSync(dirname(bulk));
+      const holder = build(live, Array.from({ length: 8 }, (_, i): [string, string, number] => [`ses_${i}`, "/home/dev/app", T + i]));
+      for (const ext of ["", "-wal", "-shm"]) if (existsSync(live + ext)) copyFileSync(live + ext, bulk + ext);
+      holder.close();
+      const { stdout } = await promisify(execFile)(process.execPath, [cli, "audit", "--agent", "opencode", "--dir", bulk, "--since", "all", "--json", "--jobs", "4"], {
         env: { ...process.env, DEJA_HOME: mkdtempSync(join(tmpdir(), "deja-oc-home-")) },
       });
       const r = JSON.parse(stdout) as { agentName: string; sessions: number; toolResults: number; heaviest: Array<{ target: string }> };
       expect(r.agentName).toBe("OpenCode");
-      expect(r.sessions).toBe(2);
-      expect(r.toolResults).toBe(10);
+      expect(r.sessions).toBe(8);
+      expect(r.toolResults).toBe(40);
       expect(r.heaviest.some((h) => h.target.includes("src/config.ts"))).toBe(true);
     },
     60_000,

@@ -148,7 +148,11 @@ function open(db: string): DatabaseSync | undefined {
     process.emitWarning = emit;
   }
   if (!sqlite?.DatabaseSync) throw new Error(`reading OpenCode history needs Node 22.13 or newer (node:sqlite); this is Node ${process.versions.node}`);
-  return new sqlite.DatabaseSync(db, { readOnly: true });
+  const conn = new sqlite.DatabaseSync(db, { readOnly: true });
+  // Parallel audit workers each open the file; when OpenCode left a WAL behind, the first reader rebuilds its index
+  // under an exclusive lock and the others get SQLITE_BUSY. Wait for it instead of dropping their sessions.
+  conn.exec("PRAGMA busy_timeout = 10000");
+  return conn;
 }
 
 export const opencodeAdapter: AgentAdapter = {
