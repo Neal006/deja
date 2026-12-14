@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ContentBlock, ToolResultBlock, ToolUseBlock } from "../src/anthropic/types.js";
 import { getAdapter } from "../src/audit/agents/index.js";
 import { opencodeAdapter, parseOpenCodeSession, type MessageRow, type PartRow } from "../src/audit/agents/opencode.js";
@@ -128,7 +128,8 @@ describe.skipIf(!sqlite?.DatabaseSync)("opencode database", () => {
   const dir = mkdtempSync(join(tmpdir(), "deja-oc-db-"));
   const file = join(dir, "opencode.db");
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  {
+  // In beforeAll, not the describe body: a skipped describe still runs its body on Node without node:sqlite.
+  beforeAll(() => {
     const db = new sqlite!.DatabaseSync(file);
     db.exec(`CREATE TABLE session_v2 (id TEXT PRIMARY KEY, directory TEXT NOT NULL, time_updated INTEGER NOT NULL);
       CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT NOT NULL, type TEXT NOT NULL, seq INTEGER NOT NULL, time_created INTEGER NOT NULL, data TEXT NOT NULL);
@@ -143,7 +144,7 @@ describe.skipIf(!sqlite?.DatabaseSync)("opencode database", () => {
     session("ses_old", "/home/dev/other", T - 86_400_000);
     db.prepare("INSERT INTO session_v2 VALUES (?, ?, ?)").run("ses_empty", "/home/dev/app", T + 10_000);
     db.close();
-  }
+  });
 
   it("lists sessions with messages, newest first, honouring since/match/limit", () => {
     const ids = (o = {}) => opencodeAdapter.discover!(dir, o).map((f) => f.path.slice(f.path.lastIndexOf("#") + 1));
