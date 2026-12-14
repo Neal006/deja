@@ -114,6 +114,8 @@ npx dejactx audit --tune          # find the best --min-age for how *you* work
 npx dejactx audit --agent codex   # replay Codex CLI history (~/.codex/sessions) instead
 npx dejactx audit --agent antigravity   # replay Google Antigravity history (~/.gemini/antigravity*/brain)
 npx dejactx audit --agent cline   # replay Cline task history (VS Code globalStorage)
+npx dejactx audit --agent grok    # replay Grok Build history (~/.grok/sessions)
+npx dejactx audit --agent opencode   # replay OpenCode 2.x history (~/.local/share/opencode/opencode.db, Node 22.13+)
 
 # Run Claude Code through deja: deja's flags go before `claude`, Claude Code's after it
 npx dejactx claude
@@ -233,7 +235,7 @@ deja 0.1 is [on npm](https://www.npmjs.com/package/dejactx). The engines are fuz
 
 Next up:
 
-- `deja audit` for more agents' transcripts (Claude Code, Codex, Google Antigravity and Cline are supported; OpenCode next)
+- `deja audit` for more agents' transcripts (Claude Code, Codex, Google Antigravity, Cline, Grok Build and OpenCode are supported)
 - per-tool stub formats (`git diff`, package managers, test runners)
 - live A/B mode: send a sample of requests untouched and compare provider-billed cost
 
@@ -261,7 +263,7 @@ The design, with the cost model and the ski-rental analysis, is in [docs/design.
 ## Contributors
 
 - [Neal Daftary](https://github.com/Neal006): creator and maintainer
-- [Nandini Rathod](https://github.com/nandinirathod2321): agent adapter registry for `deja audit` ([#2](https://github.com/Neal006/deja/pull/2)), Google Antigravity adapter ([#3](https://github.com/Neal006/deja/pull/3)), Cline adapter ([#4](https://github.com/Neal006/deja/pull/4)), `fix-pipeline` benchmark task ([#5](https://github.com/Neal006/deja/pull/5))
+- [Nandini Rathod](https://github.com/nandinirathod2321): agent adapter registry for `deja audit` ([#2](https://github.com/Neal006/deja/pull/2)), Google Antigravity adapter ([#3](https://github.com/Neal006/deja/pull/3)), Cline adapter ([#4](https://github.com/Neal006/deja/pull/4)), `fix-pipeline` benchmark task ([#5](https://github.com/Neal006/deja/pull/5)), Grok adapter and xAI billing ([#6](https://github.com/Neal006/deja/pull/6)), OpenCode adapter ([#8](https://github.com/Neal006/deja/pull/8))
 
 Want to be on this list? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

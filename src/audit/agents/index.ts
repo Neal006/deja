@@ -12,6 +12,7 @@
  */
 
 import type { BillingConfig } from "../billing.js";
+import type { DiscoverOptions, Found } from "../discover.js";
 import type { Transcript } from "../transcript.js";
 import { claudeAdapter } from "./claude.js";
 import { codexAdapter } from "./codex.js";
@@ -47,6 +48,15 @@ export interface AgentAdapter {
    * Default: [".jsonl"]
    */
   extensions?: string[];
+  /**
+   * For agents that keep history in a database rather than one file per
+   * session: list the sessions under `root`, newest first, honouring `opts`.
+   * Each `path` is an opaque reference that `load` understands. Replaces
+   * file discovery, `extensions` and `parse`.
+   */
+  discover?(root: string, opts: DiscoverOptions): Found[];
+  /** Load one session listed by `discover`. */
+  load?(path: string): Transcript;
 }
 
 /**

@@ -25,6 +25,7 @@ export function readAny(path: string, agentOrFormat: string = "claude") {
   if (!adapter) {
     throw new Error(`Unknown agent: ${agentOrFormat}. Supported: ${supportedAgents()}`);
   }
+  if (adapter.load) return adapter.load(path);
   const text = readFileSync(path, "utf8");
   return adapter.parse(text, path);
 }
