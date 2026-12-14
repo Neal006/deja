@@ -1,15 +1,21 @@
 /**
- * xAI Grok agent adapter.
+ * xAI Grok Build adapter (the `grok` CLI, github.com/xai-org/grok-build).
  *
- * Parses OpenAI-compatible JSONL session logs produced by Grok CLI / Grok-backed
- * coding agents, typically stored under `~/.grok/sessions/*.jsonl` (or `$GROK_HOME/sessions`).
+ * Grok Build keeps one directory per session:
+ * `$GROK_HOME/sessions/<encoded-cwd>/<session-id>/chat_history.jsonl` (GROK_HOME
+ * defaults to `~/.grok`). The siblings (`updates.jsonl`, `feedback.jsonl`,
+ * `rewind_points.jsonl`, `summary.json`) are not conversations and are skipped.
  *
- * Each line is a JSON object representing a turn or message:
- *   - `role: "user"` with `content`
- *   - `role: "assistant"` with optional `content` and `tool_calls: [{ id, function: { name, arguments } }]`
- *   - `role: "tool"` with `tool_call_id` and `content`
+ * Each line of `chat_history.jsonl` is one bare record in one of two formats
+ * (grok-build 2bdd1d6a63: `xai-grok-sampling-types/src/{conversation,types}.rs`):
+ *   - v1 `ConversationItem`, tagged by `type`: `user` (content parts),
+ *     `assistant` (`content` string, `tool_calls: [{ id, name, arguments }]`),
+ *     `tool_result` (`tool_call_id`, `content` string). `system`, `reasoning`
+ *     and `backend_tool_call` (server-side search) carry no local tool output.
+ *   - v0 `ChatRequestMessage` (older sessions), OpenAI style: `role`
+ *     user/assistant/tool, `tool_calls: [{ id, function: { name, arguments } }]`.
  *
- * Uses `GROK_BILLING` (1.0x cache write, 0.25x cache read).
+ * shortcut: records carry no timestamps, so sessions report no date range; read summary.json if dates are needed.
  */
 
 import { homedir } from "node:os";
@@ -21,7 +27,8 @@ import type { AgentAdapter } from "./index.js";
 
 interface GrokToolCall {
   id?: unknown;
-  type?: unknown;
+  name?: unknown;
+  arguments?: unknown;
   function?: {
     name?: unknown;
     arguments?: unknown;
@@ -29,6 +36,7 @@ interface GrokToolCall {
 }
 
 interface GrokRecord {
+  type?: unknown;
   role?: unknown;
   content?: unknown;
   created_at?: unknown;
@@ -40,6 +48,9 @@ interface GrokRecord {
 const ARG_ALIAS: Record<string, string> = {
   cmd: "command",
 };
+
+/** v1 `ConversationItem.type` → the v0 role it stands in for. */
+const V1_ROLE: Record<string, string> = { user: "user", assistant: "assistant", tool_result: "tool" };
 
 function extractText(c: unknown): string {
   if (typeof c === "string") return c;
@@ -92,19 +103,20 @@ export function parseGrokTranscript(text: string, path = "<memory>"): Transcript
     }
     if (rec === null || typeof rec !== "object" || Array.isArray(rec)) continue;
 
+    const role = rec.role ?? V1_ROLE[String(rec.type)];
     const ts = parseTimestamp(rec);
     if (ts !== undefined) {
       t.start = t.start === undefined ? ts : Math.min(t.start, ts);
       t.end = t.end === undefined ? ts : Math.max(t.end, ts);
     }
 
-    if (rec.role === "user") {
+    if (role === "user") {
       const content = extractText(rec.content).trim();
       if (content) {
         messages.push({ role: "user", content: [{ type: "text", text: content }] });
         times.push(ts);
       }
-    } else if (rec.role === "assistant") {
+    } else if (role === "assistant") {
       const blocks: ContentBlock[] = [];
       const text = extractText(rec.content);
       if (text) {
@@ -112,20 +124,22 @@ export function parseGrokTranscript(text: string, path = "<memory>"): Transcript
       }
       const calls = Array.isArray(rec.tool_calls) ? (rec.tool_calls as GrokToolCall[]) : [];
       for (const call of calls) {
-        if (!call || typeof call !== "object" || !call.function || typeof call.function.name !== "string") continue;
+        if (!call || typeof call !== "object") continue;
+        const fn = call.function ?? call; // v0 nests name/arguments under `function`, v1 does not
+        if (typeof fn.name !== "string") continue;
         const id = typeof call.id === "string" && call.id ? call.id : `grok_call_${callSeq++}`;
         blocks.push({
           type: "tool_use",
           id,
-          name: call.function.name,
-          input: parseToolArgs(call.function.arguments),
+          name: fn.name,
+          input: parseToolArgs(fn.arguments),
         } as ToolUseBlock);
       }
       if (blocks.length > 0) {
         messages.push({ role: "assistant", content: blocks });
         times.push(ts);
       }
-    } else if (rec.role === "tool") {
+    } else if (role === "tool") {
       if (typeof rec.tool_call_id !== "string" || !rec.tool_call_id) continue;
       const content = extractText(rec.content);
       const block: ToolResultBlock = {
@@ -149,7 +163,7 @@ export function parseGrokTranscript(text: string, path = "<memory>"): Transcript
 export const grokAdapter: AgentAdapter = {
   id: "grok",
   name: "xAI Grok",
-  extensions: [".jsonl"],
+  extensions: ["chat_history.jsonl"],
   billing: GROK_BILLING,
 
   defaultDir(env = process.env): string {
