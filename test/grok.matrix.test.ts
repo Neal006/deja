@@ -117,6 +117,31 @@ class Log {
   }
 }
 
+/** Rewrite a v0 (OpenAI-style) log as grok-build v1 `ConversationItem` lines; lines that are not v0 records pass through. */
+function toV1(text: string): string {
+  const join = (c: unknown): string =>
+    typeof c === "string" ? c : Array.isArray(c) ? c.map((p: { text?: unknown }) => (typeof p?.text === "string" ? p.text : "")).join("") : "";
+  return text
+    .split("\n")
+    .map((line) => {
+      let o: Record<string, unknown> | null;
+      try {
+        o = JSON.parse(line) as Record<string, unknown> | null;
+      } catch {
+        return line;
+      }
+      if (o === null || typeof o !== "object") return line;
+      if (o.role === "user") return JSON.stringify({ type: "user", content: typeof o.content === "string" ? [{ type: "text", text: o.content }] : o.content });
+      if (o.role === "tool") return JSON.stringify({ type: "tool_result", tool_call_id: o.tool_call_id, content: join(o.content) });
+      if (o.role !== "assistant") return line;
+      const calls = Array.isArray(o.tool_calls)
+        ? o.tool_calls.map((c: { id?: unknown; function?: { name?: unknown; arguments?: unknown } } | null) => (c ? { id: c.id, name: c.function?.name, arguments: c.function?.arguments } : c))
+        : undefined;
+      return JSON.stringify({ type: "assistant", content: join(o.content), ...(calls?.length ? { tool_calls: calls } : {}), model_id: "grok-code-fast-1" });
+    })
+    .join("\n");
+}
+
 interface Call {
   id: string;
   name: string;
@@ -245,6 +270,8 @@ interface Scenario {
   only?: Col[];
   targets?: number;
   noReruns?: boolean;
+  /** v0 original the oracle reads, for v1 variants. */
+  v0?: string;
 }
 const S: Scenario[] = [];
 const add = (id: string, build: (l: Log) => void, extra: Partial<Scenario> = {}): void => {
@@ -304,6 +331,22 @@ add(
   { targets: 16, noReruns: true },
 );
 
+// Every scenario again in the current v1 format; the oracle reads the v0 original.
+for (const sc of [...S]) S.push({ ...sc, id: `v1: ${sc.id}`, text: toV1(sc.text), v0: sc.text });
+S.push({
+  id: "v1: system, reasoning, backend search are skipped",
+  v0: new Log().user("go").plan({ calls: [read("c1", "src/a.ts")] }, 5).tool("c1", body("a"), 10).plan({ content: "done" }, 15).text,
+  text: [
+    JSON.stringify({ type: "system", content: "You are Grok." }),
+    toV1(new Log().user("go").text),
+    JSON.stringify({ type: "reasoning", summary: [], encrypted_content: "x" }),
+    toV1(new Log().plan({ calls: [read("c1", "src/a.ts")] }, 5).tool("c1", body("a"), 10).text),
+    JSON.stringify({ type: "backend_tool_call", kind: { tool_type: "web_search", id: "ws1", status: "completed" } }),
+    toV1(new Log().plan({ content: "done" }, 15).text),
+  ].join("\n"),
+  targets: 1,
+});
+
 for (const sc of S) {
   const sec = "Parse: scenario × invariant";
   touch(sec, sc.id);
@@ -316,7 +359,7 @@ for (const sc of S) {
   })();
   const on = (c: Col): boolean => !sc.only || sc.only.includes(c);
   const withT = (fn: (t: Transcript) => Verdict): Verdict => (parsed.t ? fn(parsed.t) : undefined);
-  const { calls, keep } = oracle(sc.text);
+  const { calls, keep } = oracle(sc.v0 ?? sc.text);
   check(sec, sc.id, "no-throw", () => (parsed.err ? `parse() threw: ${parsed.err}` : null));
   if (on("pairing")) check(sec, sc.id, "pairing", () => withT((t) => pairing(t, calls)));
   if (on("keep")) check(sec, sc.id, "keep", () => withT((t) => keeps(t, keep)));
@@ -343,6 +386,18 @@ describe("wiring", () => {
     const d = grokAdapter.defaultDir({});
     return d !== undefined && d.endsWith(join(".grok", "sessions")) ? null : `defaultDir() = ${d}`;
   });
+  check(sec, "discovery", "only chat_history.jsonl", () => {
+    const root = mkdtempSync(join(tmpdir(), "deja-grok-disc-"));
+    try {
+      const sdir = join(root, "-home-dev-app", "s1");
+      mkdirSync(sdir, { recursive: true });
+      for (const f of ["chat_history.jsonl", "chat_history.jsonl.corrupt", "updates.jsonl", "feedback.jsonl", "btw_history.jsonl", "summary.json"]) writeFileSync(join(sdir, f), "{}");
+      const found = discoverTranscripts(root, { extensions: grokAdapter.extensions }).map((f) => relative(root, f.path));
+      return found.length === 1 && found[0] === join("-home-dev-app", "s1", "chat_history.jsonl") ? null : `found ${found.join(", ")}`;
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
   check(sec, "default dir", "env override", () => {
     const d = grokAdapter.defaultDir({ GROK_HOME: join(sep, "x") });
     return d === join(sep, "x", "sessions") ? null : `defaultDir({GROK_HOME}) = ${d}`;
@@ -353,7 +408,11 @@ describe.skipIf(!existsSync(join(ROOT, "dist", "cli.js")))("cli", () => {
   const sec = "CLI end to end: deja audit --agent grok";
   const dir = mkdtempSync(join(tmpdir(), "deja-grok-e2e-"));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "session.jsonl"), fixture);
+  // Real layout: sessions/<encoded-cwd>/<session-id>/chat_history.jsonl, next to non-conversation JSONL files.
+  const sdir = join(dir, "-home-dev-app", "019a0000-0000-7000-8000-000000000001");
+  mkdirSync(sdir, { recursive: true });
+  writeFileSync(join(sdir, "chat_history.jsonl"), toV1(fixture));
+  for (const decoy of ["updates.jsonl", "feedback.jsonl", "rewind_points.jsonl"]) writeFileSync(join(sdir, decoy), fixture);
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   let report: { agentName: string; sessions: number; toolResults: number; heaviest: Array<{ target: string }> } | undefined;
   const load = async () =>
