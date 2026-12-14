@@ -35,12 +35,13 @@ export async function auditCommand(args: ParsedArgs): Promise<number> {
     process.stderr.write("deja: this agent has no default history location, pass --dir\n");
     return 2;
   }
-  const files = discoverTranscripts(root, {
+  const scope = {
     since: Date.now() - since,
     match: flagString(args.flags, "project"),
     limit: flagNumber(args.flags, "limit"),
     extensions: adapter.extensions,
-  });
+  };
+  const files = adapter.discover ? adapter.discover(root, scope) : discoverTranscripts(root, scope);
 
   const color = useColor(process.stdout) && args.flags.color !== false;
   if (args.flags.tune === true) {

@@ -1,0 +1,388 @@
+{
+ "_comment": "Skeleton of OpenCode 2.5.0 opencode.db rows (session_v2, session_message, session_part); shapes copied from a real install, content synthetic.",
+ "session": {
+  "id": "ses_fixture01",
+  "directory": "/home/dev/app",
+  "time_updated": 1796883226616
+ },
+ "messages": [
+  {
+   "id": "msg_01",
+   "type": "user",
+   "seq": 1,
+   "time_created": 1796883217616,
+   "data": {
+    "time": {
+     "created": 1796883217616
+    },
+    "text": "Why does the build fail?",
+    "files": [],
+    "agents": []
+   }
+  },
+  {
+   "id": "msg_02",
+   "type": "assistant",
+   "seq": 2,
+   "time_created": 1796883218616,
+   "data": {
+    "time": {
+     "created": 1796883217616,
+     "completed": 1796883217616
+    },
+    "agent": "build",
+    "model": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    },
+    "content": [
+     {
+      "type": "reasoning",
+      "text": "Look at the config first.",
+      "native": {
+       "reasoningField": "reasoning_content"
+      },
+      "time": {
+       "created": 1796883217616,
+       "completed": 1796883217616
+      }
+     },
+     {
+      "type": "text",
+      "text": "Reading the config."
+     },
+     {
+      "type": "tool",
+      "id": "call_r1",
+      "name": "read",
+      "executed": true,
+      "state": {
+       "status": "completed",
+       "input": {
+        "path": "src/config.ts"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "export const v0 = compute(0, \"payload\");\nexport const v1 = compute(1, \"payload\");\nexport const v2 = compute(2, \"payload\");\nexport const v3 = compute(3, \"payload\");\nexport const v4 = compute(4, \"payload\");\nexport const v5 = compute(5, \"payload\");\nexport const v6 = compute(6, \"payload\");\nexport const v7 = compute(7, \"payload\");\nexport const v8 = compute(8, \"payload\");\nexport const v9 = compute(9, \"payload\");\nexport const v10 = compute(10, \"payload\");\nexport const v11 = compute(11, \"payload\");\nexport const v12 = compute(12, \"payload\");\nexport const v13 = compute(13, \"payload\");\nexport const v14 = compute(14, \"payload\");\nexport const v15 = compute(15, \"payload\");\nexport const v16 = compute(16, \"payload\");\nexport const v17 = compute(17, \"payload\");\nexport const v18 = compute(18, \"payload\");\nexport const v19 = compute(19, \"payload\");\nexport const v20 = compute(20, \"payload\");\nexport const v21 = compute(21, \"payload\");\nexport const v22 = compute(22, \"payload\");\nexport const v23 = compute(23, \"payload\");\nexport const v24 = compute(24, \"payload\");\nexport const v25 = compute(25, \"payload\");\nexport const v26 = compute(26, \"payload\");\nexport const v27 = compute(27, \"payload\");\nexport const v28 = compute(28, \"payload\");\nexport const v29 = compute(29, \"payload\");\nexport const v30 = compute(30, \"payload\");\nexport const v31 = compute(31, \"payload\");\nexport const v32 = compute(32, \"payload\");\nexport const v33 = compute(33, \"payload\");\nexport const v34 = compute(34, \"payload\");\nexport const v35 = compute(35, \"payload\");\nexport const v36 = compute(36, \"payload\");\nexport const v37 = compute(37, \"payload\");\nexport const v38 = compute(38, \"payload\");\nexport const v39 = compute(39, \"payload\");\nexport const v40 = compute(40, \"payload\");\nexport const v41 = compute(41, \"payload\");\nexport const v42 = compute(42, \"payload\");\nexport const v43 = compute(43, \"payload\");\nexport const v44 = compute(44, \"payload\");\nexport const v45 = compute(45, \"payload\");\nexport const v46 = compute(46, \"payload\");\nexport const v47 = compute(47, \"payload\");\nexport const v48 = compute(48, \"payload\");\nexport const v49 = compute(49, \"payload\");\nexport const v50 = compute(50, \"payload\");\nexport const v51 = compute(51, \"payload\");\nexport const v52 = compute(52, \"payload\");\nexport const v53 = compute(53, \"payload\");\nexport const v54 = compute(54, \"payload\");\nexport const v55 = compute(55, \"payload\");\nexport const v56 = compute(56, \"payload\");\nexport const v57 = compute(57, \"payload\");\nexport const v58 = compute(58, \"payload\");\nexport const v59 = compute(59, \"payload\");"
+        }
+       ],
+       "metadata": {}
+      },
+      "time": {
+       "created": 1796883217616,
+       "ran": 1796883217616,
+       "completed": 1796883217616
+      }
+     },
+     {
+      "type": "tool",
+      "id": "call_s1",
+      "name": "shell",
+      "executed": true,
+      "state": {
+       "status": "completed",
+       "input": {
+        "command": "npm run build",
+        "timeout": 120000
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "error TS2304: Cannot find name 'compute'."
+        }
+       ],
+       "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+       }
+      },
+      "time": {
+       "created": 1796883217616,
+       "ran": 1796883217616,
+       "completed": 1796883217616
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "cost": 0,
+    "tokens": {
+     "input": 1,
+     "output": 1,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "msg_03",
+   "type": "assistant",
+   "seq": 3,
+   "time_created": 1796883219616,
+   "data": {
+    "time": {
+     "created": 1796883217616,
+     "completed": 1796883217616
+    },
+    "agent": "build",
+    "model": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    },
+    "content": [],
+    "finish": "tool-calls",
+    "cost": 0,
+    "tokens": {
+     "input": 1,
+     "output": 1,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "msg_04",
+   "type": "assistant",
+   "seq": 4,
+   "time_created": 1796883220616,
+   "data": {
+    "time": {
+     "created": 1796883217616,
+     "completed": 1796883217616
+    },
+    "agent": "build",
+    "model": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "call_w1",
+      "name": "write",
+      "executed": true,
+      "state": {
+       "status": "error",
+       "input": {
+        "path": "src/x.ts"
+       },
+       "error": {
+        "type": "tool.failed",
+        "message": "file is read-only"
+       }
+      },
+      "time": {
+       "created": 1796883217616,
+       "ran": 1796883217616,
+       "completed": 1796883217616
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "cost": 0,
+    "tokens": {
+     "input": 1,
+     "output": 1,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "msg_05",
+   "type": "idle",
+   "seq": 5,
+   "time_created": 1796883221616,
+   "data": {
+    "time": {
+     "created": 1796883217616
+    },
+    "outcome": "succeeded"
+   }
+  },
+  {
+   "id": "msg_06",
+   "type": "model-switched",
+   "seq": 6,
+   "time_created": 1796883222616,
+   "data": {
+    "time": {
+     "created": 1796883217616
+    },
+    "model": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    },
+    "previous": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    }
+   }
+  },
+  {
+   "id": "msg_07",
+   "type": "compaction",
+   "seq": 7,
+   "time_created": 1796883223616,
+   "data": {
+    "metadata": {
+     "keepID": "msg_03"
+    },
+    "time": {
+     "created": 1796883217616
+    },
+    "status": "completed",
+    "reason": "auto",
+    "model": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    },
+    "summary": "Summary: the build failed on a missing import in src/config.ts.",
+    "cost": 0,
+    "tokens": {
+     "input": 1,
+     "output": 1,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "msg_08",
+   "type": "synthetic",
+   "seq": 8,
+   "time_created": 1796883224616,
+   "data": {
+    "metadata": {
+     "source": "shell",
+     "shellID": "sh_1",
+     "jobID": "sh_1",
+     "state": "completed",
+     "truncated": false,
+     "exit": 0
+    },
+    "time": {
+     "created": 1796883217616
+    },
+    "text": "Background job sh_1 finished.",
+    "description": "npm test"
+   }
+  },
+  {
+   "id": "msg_09",
+   "type": "assistant",
+   "seq": 9,
+   "time_created": 1796883225616,
+   "data": {
+    "time": {
+     "created": 1796883217616,
+     "completed": 1796883217616
+    },
+    "agent": "build",
+    "model": {
+     "id": "glm-5.3-flash-free",
+     "providerID": "opencode",
+     "variant": "high"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "call_r2",
+      "name": "read",
+      "executed": true,
+      "state": {
+       "status": "completed",
+       "input": {
+        "path": "src/config.ts"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "export const v0 = compute(0, \"payload\");\nexport const v1 = compute(1, \"payload\");\nexport const v2 = compute(2, \"payload\");\nexport const v3 = compute(3, \"payload\");\nexport const v4 = compute(4, \"payload\");\nexport const v5 = compute(5, \"payload\");\nexport const v6 = compute(6, \"payload\");\nexport const v7 = compute(7, \"payload\");\nexport const v8 = compute(8, \"payload\");\nexport const v9 = compute(9, \"payload\");\nexport const v10 = compute(10, \"payload\");\nexport const v11 = compute(11, \"payload\");\nexport const v12 = compute(12, \"payload\");\nexport const v13 = compute(13, \"payload\");\nexport const v14 = compute(14, \"payload\");\nexport const v15 = compute(15, \"payload\");\nexport const v16 = compute(16, \"payload\");\nexport const v17 = compute(17, \"payload\");\nexport const v18 = compute(18, \"payload\");\nexport const v19 = compute(19, \"payload\");\nexport const v20 = compute(20, \"payload\");\nexport const v21 = compute(21, \"payload\");\nexport const v22 = compute(22, \"payload\");\nexport const v23 = compute(23, \"payload\");\nexport const v24 = compute(24, \"payload\");\nexport const v25 = compute(25, \"payload\");\nexport const v26 = compute(26, \"payload\");\nexport const v27 = compute(27, \"payload\");\nexport const v28 = compute(28, \"payload\");\nexport const v29 = compute(29, \"payload\");\nexport const v30 = compute(30, \"payload\");\nexport const v31 = compute(31, \"payload\");\nexport const v32 = compute(32, \"payload\");\nexport const v33 = compute(33, \"payload\");\nexport const v34 = compute(34, \"payload\");\nexport const v35 = compute(35, \"payload\");\nexport const v36 = compute(36, \"payload\");\nexport const v37 = compute(37, \"payload\");\nexport const v38 = compute(38, \"payload\");\nexport const v39 = compute(39, \"payload\");\nexport const v40 = compute(40, \"payload\");\nexport const v41 = compute(41, \"payload\");\nexport const v42 = compute(42, \"payload\");\nexport const v43 = compute(43, \"payload\");\nexport const v44 = compute(44, \"payload\");\nexport const v45 = compute(45, \"payload\");\nexport const v46 = compute(46, \"payload\");\nexport const v47 = compute(47, \"payload\");\nexport const v48 = compute(48, \"payload\");\nexport const v49 = compute(49, \"payload\");\nexport const v50 = compute(50, \"payload\");\nexport const v51 = compute(51, \"payload\");\nexport const v52 = compute(52, \"payload\");\nexport const v53 = compute(53, \"payload\");\nexport const v54 = compute(54, \"payload\");\nexport const v55 = compute(55, \"payload\");\nexport const v56 = compute(56, \"payload\");\nexport const v57 = compute(57, \"payload\");\nexport const v58 = compute(58, \"payload\");\nexport const v59 = compute(59, \"payload\");"
+        }
+       ],
+       "metadata": {}
+      },
+      "time": {
+       "created": 1796883217616,
+       "ran": 1796883217616,
+       "completed": 1796883217616
+      }
+     },
+     {
+      "type": "text",
+      "text": "Fixed: added the import."
+     }
+    ],
+    "finish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 1,
+     "output": 1,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   }
+  }
+ ],
+ "parts": [
+  {
+   "message_id": "msg_03",
+   "ordinal": 0,
+   "data": {
+    "type": "text",
+    "text": "Re-reading after the error."
+   }
+  },
+  {
+   "message_id": "msg_03",
+   "ordinal": 1,
+   "data": {
+    "type": "tool",
+    "id": "call_r3",
+    "name": "read",
+    "executed": true,
+    "state": {
+     "status": "completed",
+     "input": {
+      "path": "src/config.ts"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "export const v0 = compute(0, \"payload\");\nexport const v1 = compute(1, \"payload\");\nexport const v2 = compute(2, \"payload\");\nexport const v3 = compute(3, \"payload\");\nexport const v4 = compute(4, \"payload\");\nexport const v5 = compute(5, \"payload\");\nexport const v6 = compute(6, \"payload\");\nexport const v7 = compute(7, \"payload\");\nexport const v8 = compute(8, \"payload\");\nexport const v9 = compute(9, \"payload\");\nexport const v10 = compute(10, \"payload\");\nexport const v11 = compute(11, \"payload\");\nexport const v12 = compute(12, \"payload\");\nexport const v13 = compute(13, \"payload\");\nexport const v14 = compute(14, \"payload\");\nexport const v15 = compute(15, \"payload\");\nexport const v16 = compute(16, \"payload\");\nexport const v17 = compute(17, \"payload\");\nexport const v18 = compute(18, \"payload\");\nexport const v19 = compute(19, \"payload\");\nexport const v20 = compute(20, \"payload\");\nexport const v21 = compute(21, \"payload\");\nexport const v22 = compute(22, \"payload\");\nexport const v23 = compute(23, \"payload\");\nexport const v24 = compute(24, \"payload\");\nexport const v25 = compute(25, \"payload\");\nexport const v26 = compute(26, \"payload\");\nexport const v27 = compute(27, \"payload\");\nexport const v28 = compute(28, \"payload\");\nexport const v29 = compute(29, \"payload\");\nexport const v30 = compute(30, \"payload\");\nexport const v31 = compute(31, \"payload\");\nexport const v32 = compute(32, \"payload\");\nexport const v33 = compute(33, \"payload\");\nexport const v34 = compute(34, \"payload\");\nexport const v35 = compute(35, \"payload\");\nexport const v36 = compute(36, \"payload\");\nexport const v37 = compute(37, \"payload\");\nexport const v38 = compute(38, \"payload\");\nexport const v39 = compute(39, \"payload\");\nexport const v40 = compute(40, \"payload\");\nexport const v41 = compute(41, \"payload\");\nexport const v42 = compute(42, \"payload\");\nexport const v43 = compute(43, \"payload\");\nexport const v44 = compute(44, \"payload\");\nexport const v45 = compute(45, \"payload\");\nexport const v46 = compute(46, \"payload\");\nexport const v47 = compute(47, \"payload\");\nexport const v48 = compute(48, \"payload\");\nexport const v49 = compute(49, \"payload\");\nexport const v50 = compute(50, \"payload\");\nexport const v51 = compute(51, \"payload\");\nexport const v52 = compute(52, \"payload\");\nexport const v53 = compute(53, \"payload\");\nexport const v54 = compute(54, \"payload\");\nexport const v55 = compute(55, \"payload\");\nexport const v56 = compute(56, \"payload\");\nexport const v57 = compute(57, \"payload\");\nexport const v58 = compute(58, \"payload\");\nexport const v59 = compute(59, \"payload\");"
+      }
+     ],
+     "metadata": {}
+    },
+    "time": {
+     "created": 1796883217616,
+     "ran": 1796883217616,
+     "completed": 1796883217616
+    }
+   }
+  }
+ ]
+}

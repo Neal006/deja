@@ -37,7 +37,7 @@ Node 20+ is required. There are no runtime dependencies, so please keep it that 
 
 ## Good first issues
 
-- Support another agent's transcript format in `deja audit` (Cline, OpenCode, aider…; see `src/audit/agents/codex.ts` for a small example)
+- Support another agent's transcript format in `deja audit` (aider, Continue, Roo…; see `src/audit/agents/codex.ts` for a small example)
 - Better stubs for specific tools (test runners, package managers, `git diff`)
 - More tasks for the task-success benchmark (`bench/tasks/`)
 

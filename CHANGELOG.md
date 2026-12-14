@@ -5,6 +5,8 @@
 ### Added
 - `deja audit --agent antigravity`: replay Google Antigravity conversation logs (CLI and editor stores under `~/.gemini`, or `$GEMINI_HOME`). The format follows third-party documentation, so treat it as experimental until confirmed against more real captures. ([#3](https://github.com/Neal006/deja/pull/3), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
 - `deja audit --agent cline`: replay Cline task histories (`api_conversation_history.json` under VS Code's globalStorage). Only native tool calls are measured; tasks run with Cline's XML tool protocol show no tool results. ([#4](https://github.com/Neal006/deja/pull/4), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
+- `deja audit --agent grok`: replay xAI Grok Build sessions (`chat_history.jsonl` under `~/.grok/sessions`, or `$GROK_HOME`), in both the current item format and the older chat-message format, priced with xAI's cache discount. ([#6](https://github.com/Neal006/deja/pull/6), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
+- `deja audit --agent opencode`: replay OpenCode 2.x sessions straight from its SQLite database (`~/.local/share/opencode/opencode.db`, or `$XDG_DATA_HOME`). Needs Node 22.13 or newer for `node:sqlite`; deja still has no dependencies. ([#8](https://github.com/Neal006/deja/pull/8), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
 - `fix-pipeline` quality-benchmark task: five bugs across three files. ([#5](https://github.com/Neal006/deja/pull/5), thanks [@nandinirathod2321](https://github.com/nandinirathod2321))
 
 ### Changed

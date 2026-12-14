@@ -162,7 +162,7 @@ export function parseGrokTranscript(text: string, path = "<memory>"): Transcript
 
 export const grokAdapter: AgentAdapter = {
   id: "grok",
-  name: "xAI Grok",
+  name: "Grok Build",
   extensions: ["chat_history.jsonl"],
   billing: GROK_BILLING,
 
